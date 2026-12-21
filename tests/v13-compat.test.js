@@ -190,8 +190,8 @@ test("CPRHoverSettingsMenu extends ApplicationV2, uses .hbs template, and protec
 
     const hbs = fs.readFileSync(new URL("../templates/settings-menu.hbs", import.meta.url), "utf8");
     assert.ok(!hbs.includes("<form"), "ApplicationV2 with tag:'form' must not nest a <form> inside the template");
-    assert.ok(hbs.includes("{{checked showHoverInfo}}"));
-    assert.ok(hbs.includes("{{#unless isGM}}disabled{{/unless}}"));
+    assert.match(hbs, /\{\{\s*checked\s+showHoverInfo\s*\}\}/);
+    assert.match(hbs, /\{\{\s*#unless\s+isGM\s*\}\}\s*disabled\s*\{\{\s*\/unless\s*\}\}/);
 
     settingValues.set(`${CPRHoverInfo.ID}.skillBasedInfo`, true);
     settingValues.set(`${CPRHoverInfo.ID}.showHoverInfo`, true);
