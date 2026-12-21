@@ -133,6 +133,12 @@ export class CPRHoverInfo {
     static currentHoveredTokenId = null;
     static targetLine = null;
     static FONT = "CPRHoverInfoTektur";
+    static FONT_FAMILY = "Tektur";
+    static FONT_CHARS = [
+        [" ", "~"],
+        ["\u0410", "\u044F"],
+        "\u0401\u0451\u0404\u0454\u0406\u0456\u0407\u0457\u040E\u045E\u0490\u0491\u00A0\u00AB\u00BB\u2013\u2014\u2026\u2116"
+    ];
     static fontReady = false;
     static overlay = null;
 
@@ -345,18 +351,55 @@ export class CPRHoverInfo {
         if (this.fontReady) return;
         try {
             if (document.fonts?.load) {
-                await document.fonts.load('26px Tektur');
+                await document.fonts.load(`64px ${this.FONT_FAMILY}`, "Aa\u0410\u0430\u0401\u045101");
                 await document.fonts.ready;
             }
             PIXI.BitmapFont.from(this.FONT, {
-                fontFamily: "Tektur",
+                fontFamily: this.FONT_FAMILY,
                 fontSize: 64,
                 fill: 0xFFFFFF
-            }, {chars: PIXI.BitmapFont.ASCII});
+            }, {
+                chars: this.FONT_CHARS,
+                textureWidth: 1024,
+                textureHeight: 1024
+            });
             this.fontReady = true;
         } catch (e) {
             console.warn(`${this.ID} | Failed to generate bitmap font:`, e);
         }
+    }
+
+    static canUseBitmapFont(text) {
+        const bitmapFont = PIXI.BitmapFont?.available?.[this.FONT];
+        if (!this.fontReady || !bitmapFont?.chars) return false;
+        for (const ch of text) {
+            if (ch === "\n" || ch === "\r") continue;
+            if (!bitmapFont.chars[ch.codePointAt(0)]) return false;
+        }
+        return true;
+    }
+
+    static createText(value, fontSize, {maxWidth, tint} = {}) {
+        const str = String(value ?? "");
+        let text;
+        if (this.canUseBitmapFont(str)) {
+            text = new PIXI.BitmapText(str, {fontName: this.FONT, fontSize});
+            if (maxWidth) text.maxWidth = maxWidth;
+        } else {
+            const style = {
+                fontFamily: this.FONT_FAMILY,
+                fontSize,
+                fill: 0xFFFFFF
+            };
+            if (maxWidth) {
+                style.wordWrap = true;
+                style.wordWrapWidth = maxWidth;
+            }
+            text = new PIXI.Text(str, style);
+            text.resolution = Math.max(2, globalThis.devicePixelRatio || 1);
+        }
+        if (tint !== undefined) text.tint = tint;
+        return text;
     }
 
     static ensureOverlay() {
@@ -583,9 +626,7 @@ export class CPRHoverInfo {
 
         if (token.document?.hidden) return true;
 
-        if (token.document?.disposition === CONST.TOKEN_DISPOSITIONS.SECRET) return true;
-
-        return false;
+        return token.document?.disposition === CONST.TOKEN_DISPOSITIONS.SECRET;
     }
 
     static getObserverSkillBase(observer, skillName) {
@@ -1257,10 +1298,11 @@ export class CPRHoverInfo {
 
         const equippedArmor = (actor.itemTypes.armor || []).filter(a => {
             if (a.system?.equipped !== "equipped") return false;
+
             const name = a.name.toLowerCase();
             if (armorExactExcl.includes(name)) return false;
-            if (armorWordExcl.some(word => name.includes(word))) return false;
-            return true;
+
+            return !armorWordExcl.some(word => name.includes(word));
         });
 
         if (equippedArmor.length > 0) {
@@ -1323,18 +1365,13 @@ export class CPRHoverInfo {
             }
 
             data.weapons.forEach((name, i) => {
-                const text = new PIXI.BitmapText(name, {fontName: this.FONT, fontSize});
-                text.maxWidth = textMax;
+                const text = this.createText(name, fontSize, {maxWidth: textMax});
                 rows.push({icon: i === 0 ? iconPath : null, text});
             });
         }
 
         if (data.armorStatus && data.armorCondition) {
-            const text = new PIXI.BitmapText(`${data.armorCondition} ${data.armorStatus}`, {
-                fontName: this.FONT,
-                fontSize
-            });
-            text.maxWidth = textMax;
+            const text = this.createText(`${data.armorCondition} ${data.armorStatus}`, fontSize, {maxWidth: textMax});
             rows.push({icon: "modules/mmutons-cpr-hover-info/icons/armor.svg", text});
         }
 
@@ -1385,9 +1422,8 @@ export class CPRHoverInfo {
         const nameFont = 24;
 
         const rows = dvData.map(w => {
-            const nameText = new PIXI.BitmapText(`${w.name}: DV `, {fontName: this.FONT, fontSize: nameFont});
-            const dvText = new PIXI.BitmapText(`${w.dv}`, {fontName: this.FONT, fontSize: nameFont});
-            dvText.tint = this.getDVTint(w.dv);
+            const nameText = this.createText(`${w.name}: DV `, nameFont);
+            const dvText = this.createText(`${w.dv}`, nameFont, {tint: this.getDVTint(w.dv)});
             return {nameText, dvText};
         });
 
@@ -1426,7 +1462,7 @@ export class CPRHoverInfo {
         const height = 32;
         const units = canvas.scene?.grid?.units || "";
 
-        const text = new PIXI.BitmapText(`${distance}${units}`, {fontName: this.FONT, fontSize: 22});
+        const text = this.createText(`${distance}${units}`, 22);
         const width = text.width + (padding * 2);
 
         const panel = new PIXI.Container();
@@ -1518,5 +1554,5 @@ Hooks.once("init", () => {
 Hooks.once("ready", async () => {
     if (game.system.id !== CPRHoverInfo.SYSTEM_ID) return;
     await CPRHoverInfo.initFont();
-    CPRHoverInfo.checkDiwakoConflict();
+    await CPRHoverInfo.checkDiwakoConflict();
 });

@@ -283,3 +283,76 @@ test("getDistance passes 2D points to measurePath and adds elevation, while canv
     assert.equal(destroyCalls, 0);
     assert.equal(CPRHoverInfo.targetLine, null);
 });
+
+test("initFont builds Tektur BitmapFont with Cyrillic glyphs and createText falls back to Tektur PIXI.Text for unmapped chars", async () => {
+    const loadCalls = [];
+    let bitmapFromCall = null;
+    globalThis.document = {
+        fonts: {
+            async load(font, text) {
+                loadCalls.push([font, text]);
+                return [];
+            },
+            ready: Promise.resolve()
+        }
+    };
+
+    const resolveChars = (chars) => {
+        const map = {};
+        for (const item of chars) {
+            if (Array.isArray(item)) {
+                for (let cp = item[0].charCodeAt(0); cp <= item[1].charCodeAt(0); cp++) {
+                    map[cp] = true;
+                }
+            } else {
+                for (const ch of item) map[ch.codePointAt(0)] = true;
+            }
+        }
+        return map;
+    };
+
+    globalThis.PIXI.BitmapFont = {
+        available: {},
+        from(name, style, options) {
+            bitmapFromCall = {name, style, options};
+            const font = {chars: resolveChars(options.chars)};
+            this.available[name] = font;
+            return font;
+        }
+    };
+    globalThis.PIXI.BitmapText = class {
+        constructor(text, style) {
+            this.text = text;
+            this.style = style;
+        }
+    };
+    globalThis.PIXI.Text = class {
+        constructor(text, style) {
+            this.text = text;
+            this.style = style;
+        }
+    };
+
+    CPRHoverInfo.fontReady = false;
+    await CPRHoverInfo.initFont();
+
+    assert.equal(CPRHoverInfo.fontReady, true);
+    assert.equal(loadCalls.length, 1);
+    assert.match(loadCalls[0][0], /Tektur/);
+    assert.match(loadCalls[0][1], /[\u0400-\u04FF]/);
+    assert.equal(bitmapFromCall.style.fontFamily, "Tektur");
+    assert.equal(bitmapFromCall.options.textureWidth, 1024);
+
+    const ruText = CPRHoverInfo.createText("Тяжёлый пистолет «Ёжик» №1: DV ", 24, {maxWidth: 400});
+    assert.ok(ruText instanceof PIXI.BitmapText);
+    assert.equal(ruText.style.fontName, CPRHoverInfo.FONT);
+    assert.equal(ruText.maxWidth, 400);
+
+    const fallbackText = CPRHoverInfo.createText("Katanā ★", 26, {maxWidth: 300, tint: 0x00FF00});
+    assert.ok(fallbackText instanceof PIXI.Text);
+    assert.equal(fallbackText.style.fontFamily, "Tektur");
+    assert.equal(fallbackText.style.wordWrap, true);
+    assert.equal(fallbackText.style.wordWrapWidth, 300);
+    assert.equal(fallbackText.tint, 0x00FF00);
+    assert.ok(fallbackText.resolution >= 2);
+});
