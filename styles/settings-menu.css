@@ -1,8 +1,3 @@
-#cpr-hover-settings-menu {
-  width: 950px !important;
-  height: auto !important;
-}
-
 #cpr-hover-settings-menu .window-content {
   background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 100%) !important;
   padding: 25px !important;
@@ -12,6 +7,71 @@
   color: #e0e0e0;
   font-family: 'Segoe UI', Arial, sans-serif;
   font-size: 14px;
+}
+
+.cpr-preview-grid {
+  display: grid;
+  grid-template-columns: 1fr 200px 1fr;
+  gap: 40px 20px;
+  margin-bottom: 20px;
+}
+
+.cpr-preview-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cpr-preview-side.cpr-left {
+  align-items: flex-end;
+}
+
+.cpr-preview-side.cpr-right {
+  align-items: flex-start;
+}
+
+.cpr-preview-center {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 8px;
+}
+
+.cpr-hover-settings img.cpr-preview-line {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 10px;
+  height: 174px;
+  max-width: none;
+  transform: translateX(-50%);
+  transition: opacity 0.3s ease;
+}
+
+.cpr-hover-settings img.cpr-preview-distance {
+  position: relative;
+  width: 120px;
+  height: 60px;
+  margin-bottom: 6px;
+}
+
+.cpr-hover-settings img.cpr-preview-token {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+}
+
+.cpr-hover-settings img.cpr-preview-panel {
+  width: 280px;
+  height: 140px;
+  max-width: 100%;
+  object-fit: contain;
+  margin-bottom: 4px;
 }
 
 .cpr-setting-row {
@@ -80,6 +140,8 @@
   border: 1px solid #aa0000 !important;
   color: white !important;
   padding: 12px 30px !important;
+  width: auto !important;
+  height: auto !important;
   border-radius: 6px !important;
   cursor: pointer !important;
   font-size: 14px !important;

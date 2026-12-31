@@ -2,8 +2,8 @@
   "id": "mmutons-cpr-hover-info",
   "title": "MMuton's Cyberpunk RED Hover Info",
   "description": "Displays weapon, armor and DV information when hovering over tokens",
-  "author": "MMuton",
-  "version": "1.3",
+  "authors": [{ "name": "MMuton" }],
+  "version": "1.4",
   "packs": [
     {
       "name": "soldier-of-fortune-dv-table",
@@ -17,9 +17,9 @@
   "download": "https://github.com/MMuton/MMutons-CPR-Hover-Info/archive/refs/heads/main.zip",
   "changelog": "https://raw.githubusercontent.com/MMuton/MMutons-CPR-Hover-Info/main/CHANGELOG.md",
   "compatibility": {
-    "minimum": "11",
-    "verified": "12",
-    "maximum": "12"
+    "minimum": "13",
+    "verified": "13",
+    "maximum": "13"
   },
   "relationships": {
     "systems": [

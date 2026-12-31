@@ -25,6 +25,8 @@
 
 This module displays tactical information when hovering over tokens in Cyberpunk RED. See equipped weapons, armor status, weapon DVs, and distance to targets at a glance.
 
+Version 1.4 and later require Foundry VTT V13 and Cyberpunk RED - CORE v0.93 or newer. For Foundry V12, use version 1.3.
+
 ## Features
 
 * **Equipment Info Panel:** (Left) Displays all equipped weapons and armor status when hovering over any token.
