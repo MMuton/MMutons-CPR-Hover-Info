@@ -13,9 +13,9 @@
     }
   ],
   "url": "https://github.com/MMuton/MMutons-CPR-Hover-Info",
-  "manifest": "https://raw.githubusercontent.com/MMuton/MMutons-CPR-Hover-Info/main/module.json",
-  "download": "https://github.com/MMuton/MMutons-CPR-Hover-Info/archive/refs/heads/main.zip",
-  "changelog": "https://raw.githubusercontent.com/MMuton/MMutons-CPR-Hover-Info/main/CHANGELOG.md",
+  "manifest": "https://raw.githubusercontent.com/MMuton/MMutons-CPR-Hover-Info/v12/module.json",
+  "download": "https://github.com/MMuton/MMutons-CPR-Hover-Info/archive/refs/heads/v12.zip",
+  "changelog": "https://raw.githubusercontent.com/MMuton/MMutons-CPR-Hover-Info/v12/CHANGELOG.md",,
   "compatibility": {
     "minimum": "11",
     "verified": "12",
